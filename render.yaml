@@ -1,0 +1,52 @@
+services:
+  - type: web
+    name: tomato-live-api
+    runtime: docker
+    plan: free
+    region: oregon
+    rootDir: tomato-live
+    dockerfilePath: ./Dockerfile
+    dockerContext: .
+    healthCheckPath: /actuator/health
+    envVars:
+      - key: SPRING_PROFILES_ACTIVE
+        value: prod
+      - key: SERVER_PORT
+        value: "10000"
+      - key: SPRING_DATASOURCE_URL
+        fromDatabase:
+          name: tomato-live-db
+          property: connectionString
+      - key: SPRING_DATASOURCE_USERNAME
+        fromDatabase:
+          name: tomato-live-db
+          property: user
+      - key: SPRING_DATASOURCE_PASSWORD
+        fromDatabase:
+          name: tomato-live-db
+          property: password
+      - key: SPRING_DATA_REDIS_URL
+        fromService:
+          type: keyvalue
+          name: tomato-live-redis
+          property: connectionString
+      - key: JWT_SECRET
+        generateValue: true
+      - key: PAYMENT_WEBHOOK_SECRET
+        generateValue: true
+      - key: ADMIN_BOOTSTRAP_ENABLED
+        value: "false"
+
+  - type: keyvalue
+    name: tomato-live-redis
+    plan: free
+    region: oregon
+    ipAllowList: []
+
+databases:
+  - name: tomato-live-db
+    databaseName: tomato_live
+    user: tomato_user
+    plan: free
+    region: oregon
+    ipAllowList: []
